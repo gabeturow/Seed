@@ -9,6 +9,7 @@ import { clearBgRuns } from "@/app/admin/ai/bg";
 // Admin-only panel pinned to every page: shows the articles being added in the background, and keeps the queue moving.
 export default function IngestStatus() {
   const [jobs, setJobs] = useState([]);
+  const [counts, setCounts] = useState(null);
   const [cite, setCite] = useState(null);
   const [bg, setBg] = useState([]);
   const [open, setOpen] = useState(false);
@@ -21,17 +22,17 @@ export default function IngestStatus() {
   const timer = useRef(null);
 
   const refresh = useCallback(async () => {
-    let list = [], run = null, bgRuns = [], pending = null;
+    let list = [], run = null, bgRuns = [], pending = null, tot = null;
     try {
       const res = await fetch("/api/ingest/status", { cache: "no-store" });
-      if (res.ok) { const body = await res.json(); list = body.jobs ?? []; run = body.cite ?? null; bgRuns = body.bg ?? []; pending = body.pending ?? null; }
+      if (res.ok) { const body = await res.json(); list = body.jobs ?? []; run = body.cite ?? null; bgRuns = body.bg ?? []; pending = body.pending ?? null; tot = body.counts ?? null; }
     } catch { return 20_000; }
     // The header (with the Review counter) isn't re-rendered on its own when background work adds articles.
     if (pending !== null && lastPending.current !== null && pending !== lastPending.current) router.refresh();
     if (pending !== null) lastPending.current = pending;
-    setJobs(list); setCite(run); setBg(bgRuns);
-    const queued = list.filter((j) => j.status === "queued").length;
-    const running = list.filter((j) => j.status === "running").length;
+    setJobs(list); setCounts(tot); setCite(run); setBg(bgRuns);
+    const queued = tot ? tot.queued : list.filter((j) => j.status === "queued").length;
+    const running = tot ? tot.running : list.filter((j) => j.status === "running").length;
     if (queued && (running === 0 || Date.now() - lastKick.current > 30_000)) {
       lastKick.current = Date.now();
       fetch("/api/ingest/run", { method: "POST" }).catch(() => {});
@@ -65,7 +66,8 @@ export default function IngestStatus() {
   }, [refresh]);
 
   if (!jobs.length && !cite && !bg.length) return null;
-  const count = (s) => jobs.filter((j) => j.status === s).length;
+  const count = (s) => (counts ? counts[s] ?? 0 : jobs.filter((j) => j.status === s).length);
+  const total = count("queued") + count("running") + count("done") + count("failed");
   const active = count("queued") + count("running");
   const failed = count("failed");
   const done = count("done");
@@ -77,7 +79,7 @@ export default function IngestStatus() {
     : citeActive && !active
     ? `Finding cited papers: ${cite.processed} of ${cite.how_many} looked up…`
     : active
-    ? `Adding articles: ${done + failed} of ${jobs.length} finished…`
+    ? `Adding articles: ${done + failed} of ${total} finished (${count("running")} working now, ${count("queued")} waiting${failed ? `, ${failed} failed` : ""})…`
     : `${done} article${done === 1 ? "" : "s"} added${failed ? `, ${failed} failed` : ""}`;
 
   return (
@@ -110,6 +112,7 @@ export default function IngestStatus() {
               </span>
             </p>
           )}
+          {jobs.length < total && <p className="muted">Showing the {jobs.length} most recent of {total}.</p>}
           <ul>
             {jobs.map((j) => (
               <li key={j.id} className={`job ${j.status}`}>
@@ -122,7 +125,7 @@ export default function IngestStatus() {
               </li>
             ))}
           </ul>
-          {!active && !citeActive && !bgActive && <button type="button" className="link-button" onClick={async () => { await clearFinishedJobs(); await clearCitationRuns(); await clearBgRuns(); setJobs([]); setCite(null); setBg([]); }}>Clear this list</button>}
+          {!active && !citeActive && !bgActive && <button type="button" className="link-button" onClick={async () => { await clearFinishedJobs(); await clearCitationRuns(); await clearBgRuns(); setJobs([]); setCounts(null); setCite(null); setBg([]); }}>Clear this list</button>}
         </div>
       )}
     </aside>

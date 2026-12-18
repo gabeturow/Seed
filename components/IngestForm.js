@@ -30,7 +30,19 @@ export default function IngestForm() {
     if (big.length) problems.push(`${big.length} over 50 MB`);
     if (!ok.length) { setErr(`No PDFs to add${problems.length ? ` (${problems.join(", ")})` : ""}.`); return; }
     const client = browserClient();
+    await client.auth.getUser();   // refresh the login once, before the burst of requests, so they don't race to refresh it
     let next = 0, done = 0, queued = 0, failed = 0;
+    const waiting = [];            // uploaded, not yet queued
+    let chain = Promise.resolve(); // queue calls go one at a time, in chunks, instead of one request per file
+    const flush = (all) => {
+      if (!waiting.length || (!all && waiting.length < 10)) return;
+      const batch = waiting.splice(0, waiting.length);
+      chain = chain.then(async () => {
+        const res = await queueArticles({ pdfs: batch, review });
+        if (res?.queued) { queued += res.queued; window.dispatchEvent(new Event("ingest-queued")); }
+        failed += batch.length - (res?.queued ?? 0);
+      }).catch(() => { failed += batch.length; });
+    };
     setProgress(`Uploading 0 of ${ok.length}…`);
     await Promise.all(Array.from({ length: Math.min(3, ok.length) }, async () => {
       while (next < ok.length) {
@@ -38,14 +50,13 @@ export default function IngestForm() {
         const name = `${crypto.randomUUID()}.pdf`;
         const { error } = await client.storage.from("article-pdfs").upload(name, f, { contentType: "application/pdf" });
         if (error) failed++;
-        else {
-          const res = await queueArticles({ pdfs: [{ path: name, name: f.name }], review });   // queued as soon as it's uploaded
-          if (res?.queued) { queued += res.queued; window.dispatchEvent(new Event("ingest-queued")); } else failed++;
-        }
+        else { waiting.push({ path: name, name: f.name }); flush(false); }
         done++;
         setProgress(`Uploading ${done} of ${ok.length}…`);
       }
     }));
+    flush(true);
+    await chain;
     setProgress("");
     if (failed) problems.push(`${failed} couldn't be uploaded`);
     if (queued) setMsg(`${note(queued)}${problems.length ? ` Not added: ${problems.join(", ")}.` : ""}`);
