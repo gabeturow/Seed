@@ -16,7 +16,7 @@ export default async function ArticlePage({ params, searchParams }) {
   if (!Number.isInteger(id)) notFound();
   const { supabase, user, isAdmin, isStaff } = await requireApproved();
   const { data: a } = await supabase.from("articles")
-    .select("id, url, doi, source_url, pdf_path, title, authors, publication_year, publication_date, resource_type, summary, summary_origin, internal, source_id, summary_page, summary_long")
+    .select("id, url, doi, source_url, pdf_path, title, authors, publication_year, publication_date, resource_type, summary, summary_origin, internal, bite_authored, source_id, summary_page, summary_long")
     .eq("id", id).eq("status", "approved").maybeSingle();
   if (!a) notFound();
   const [topics, { data: source }, textRow] = await Promise.all([
@@ -40,6 +40,7 @@ export default async function ArticlePage({ params, searchParams }) {
             {(topics[a.id] ?? []).map((t) => <Link key={t.id} href={`/library?topic=${t.id}`} className="tag">{t.name}</Link>)}
           </div>
           <div className="flags">
+            {a.bite_authored && <span className="flag">BITE</span>}
             {a.internal && <span className="flag warn">Internal</span>}
             {isStaff && a.summary_origin === "ai_draft" && <span className="flag">AI-drafted summary</span>}
             {isAdmin && <Link className="edit" href={`/admin/articles/${a.id}`}>Edit</Link>}

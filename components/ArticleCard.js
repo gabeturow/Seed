@@ -26,6 +26,7 @@ export default function ArticleCard({ article: a, topics, sourceName, isAdmin, i
             ))}
           </div>
           <div className="flags">
+            {a.bite_authored && <span className="flag">BITE</span>}
             {a.internal && <span className="flag warn">Internal</span>}
             {isStaff && a.summary_origin === "ai_draft" && <span className="flag">AI-drafted summary</span>}
             {isAdmin && a.summary_needs_review && <span className="flag warn">Summary needs review</span>}

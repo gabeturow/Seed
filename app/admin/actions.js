@@ -29,6 +29,7 @@ function articleFields(fd) {
     summary_needs_review: fd.get("summary_needs_review") === "on",
     admin_notes: text(fd, "admin_notes"),
     internal: fd.get("internal") === "on",
+    bite_authored: fd.get("bite_authored") === "on",
     pdf_path: text(fd, "pdf_path"),   // set when a PDF was just uploaded; null otherwise (ignored on save)
   };
 }

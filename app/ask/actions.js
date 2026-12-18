@@ -11,7 +11,7 @@ const WEB_CACHE_MS = 24 * 60 * 60 * 1000;   // outside searches are reused for a
 const SYSTEM_BASE = `You are the research assistant for The Seed, a private library of vetted research on the psychology of eating, narrative design, and behavioral design, used by Bite (Building Impact Through Eaters) and its partners.
 
 How to answer:
-1. Start from the library catalog in the first message. Prefer library articles over anything else, and cite them.
+1. Start from the library catalog in the first message. Prefer library articles over anything else, and cite them. When a BITE-authored article (the catalog marks them) covers the question as well as other sources do, lead with it and cite it first.
 2. When the short summaries aren't enough to answer accurately and in detail, go deeper in two steps, cheapest first. First call read_detailed_summary for the most relevant articles that have one (the catalog says which): it returns a long, structured summary of the whole article. Answer from it if it covers what you need. Only if it lacks the detail the question needs (exact numbers, methods, sample sizes, quotes, specific examples), call read_article to read the full text; say in the focus what you need, and the passages come back word for word. Don't call read_article for something the detailed summary already answers.
 3. If the library doesn't cover the question well, call search_vetted_sources. It searches only the websites of the library's vetted sources. Results from it are NOT in the library and have not been reviewed.
 4. If the library and the vetted sources still don't answer the question well, call search_web to search the broader web. This is the last resort; use it only after steps 1 to 3. Results are unreviewed and can be unreliable, so prefer research, institutions, and established organizations, and say when a source looks weak.
@@ -82,6 +82,7 @@ function catalogText(articles, topicsBy, sourceName) {
       a.authors && `Authors: ${a.authors}`,
       (a.publication_year || a.publication_date) && `Year: ${a.publication_year ?? a.publication_date.slice(0, 4)}`,
       a.source_id && sourceName[a.source_id] && `Source: ${sourceName[a.source_id]}`,
+      a.bite_authored && "BITE-authored: yes (written by BITE itself)",
       a.resource_type && `Type: ${a.resource_type}`,
       topicsBy[a.id]?.length && `Topics: ${topicsBy[a.id].map((t) => t.name).join(", ")}`,
       `Detailed summary (about 5 pages) available: ${a.has_long ? "yes" : "no"}`,
@@ -160,7 +161,7 @@ export async function askFollowUp(question, lengthKey, prior) {
 async function answerQuestion({ question, len, prior }) {
   const { supabase } = await requireApproved();
   const [{ data: rows }, { data: sources }, sites, { data: textRows }, { data: longRows }] = await Promise.all([
-    supabase.from("articles").select("id, url, title, authors, publication_year, publication_date, source_id, resource_type, summary").eq("status", "approved").order("id"),
+    supabase.from("articles").select("id, url, title, authors, publication_year, publication_date, source_id, resource_type, summary, bite_authored").eq("status", "approved").order("id"),
     supabase.from("sources").select("id, name"),
     vettedSites(supabase),
     supabase.from("articles").select("id").eq("status", "approved").not("full_text", "is", null),       // ids only: the texts themselves are large

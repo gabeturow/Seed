@@ -82,6 +82,10 @@ export default function ArticleForm({ article = {}, sources, topics, selectedTop
           <input type="checkbox" name="internal" defaultChecked={!!a.internal} />
           Internal (BITE staff only)
         </label>
+        <label className="check internal-check">
+          <input type="checkbox" name="bite_authored" defaultChecked={!!a.bite_authored} />
+          BITE-authored (ranks first in search)
+        </label>
         {mode === "new" && <button className="button" name="intent" value="create">Add to library</button>}
         {mode === "edit" && <button className="button" name="intent" value="save">Save changes</button>}
         {mode === "review" && (
