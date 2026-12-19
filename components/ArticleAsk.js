@@ -62,12 +62,14 @@ export default function ArticleAsk({ articleId, links = {}, deeperHref, saved = 
       )}
       {open && (
         <form className="card-ask" onSubmit={(e) => { e.preventDefault(); send(); }}>
+          <span className="input-wrap">
           <textarea ref={box} value={draft} onChange={(e) => setDraft(e.target.value)} rows={2} maxLength={2000}
             aria-label="Your question about this article"
             placeholder={messages.length ? "Ask a follow-up…" : "Ask anything about this article…"}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }} />
+          <DictateButton target={box} />
+          </span>
           <div className="discuss-actions">
-            <DictateButton target={box} />
             <button className="button small" disabled={pending || !draft.trim()}>{pending ? "Reading…" : "Ask"}</button>
           </div>
         </form>

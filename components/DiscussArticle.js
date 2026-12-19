@@ -62,12 +62,14 @@ export default function DiscussArticle({ articleId, hasText, saved = [] }) {
       </div>
       {error && <p className="notice error" role="alert">{error}</p>}
       <form onSubmit={(e) => { e.preventDefault(); send(draft); }} className="discuss-form">
+        <span className="input-wrap">
         <textarea ref={box} value={draft} onChange={(e) => setDraft(e.target.value)} rows={2} maxLength={2000}
           placeholder={messages.length ? "Ask a follow-up…" : "Ask anything about this article…"}
           aria-label="Your question"
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(draft); } }} />
+        <DictateButton target={box} />
+        </span>
         <div className="discuss-actions">
-          <DictateButton target={box} />
           <button className="button" disabled={pending || !draft.trim()}>{pending ? "Thinking…" : "Send"}</button>
         </div>
       </form>

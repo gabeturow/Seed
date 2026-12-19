@@ -105,11 +105,13 @@ function Answer({ r, id, saved = null, onDelete }) {
         <form className="followup-form no-print" onSubmit={followUp}>
           <label>
             Ask a follow-up
+            <span className="input-wrap">
             <textarea ref={fbox} rows={2} maxLength={2000} placeholder="Probe further, or ask about one of the sources above…"
               onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); e.currentTarget.form.requestSubmit(); } }} />
+            <DictateButton target={fbox} />
+            </span>
           </label>
           <div className="followup-row">
-            <DictateButton target={fbox} />
             <select value={fLen} onChange={(e) => setFLen(e.target.value)} aria-label="Length of the follow-up answer">
               <option value="paragraph">1 paragraph</option>
               <option value="page">1 page</option>
@@ -152,10 +154,12 @@ export default function AskForm({ saved = [] }) {
         <div className="ask-top">
         <label className="ask-question">
           Your question
+          <span className="input-wrap">
           <textarea ref={box} name="question" rows={3} required maxLength={2000}
             placeholder="For example: what menu language makes plant-based dishes more appealing?"
             onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) e.currentTarget.form.requestSubmit(); }} />
           <DictateButton target={box} />
+          </span>
         </label>
         <div className="length-slider">
           <label htmlFor="length-range">Length of the answer: <strong>{LENGTHS[len].label}</strong></label>

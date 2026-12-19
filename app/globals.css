@@ -343,3 +343,12 @@ a.view-tab:hover { text-decoration: none; }
 .footer-sub { font-family: var(--heading); font-weight: 600; font-size: 1.05rem; line-height: 1.12; letter-spacing: -0.01em; }
 .footer-bottom { border-top: 1px solid #e8604c; padding: 28px 0 32px; color: #ff8d6e; font-size: 1rem; }
 @media print { .site-footer { display: none; } }
+
+/* Dictate: mic icon inside the text box, bottom-right */
+.input-wrap { position: relative; display: block; }
+.input-wrap textarea { padding-right: 44px !important; }
+.dictate-inline { position: absolute; right: 10px; bottom: 10px; width: 30px; height: 30px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; }
+.dictate-inline:hover { color: var(--ink); background: var(--accent-soft); }
+.dictate-inline.on { color: #fff; background: #b3261e; }
+.dictate-problem { display: block; color: #b3261e; margin-top: 4px; }
+.discuss-actions .button { margin-left: auto; }
