@@ -57,12 +57,14 @@ code { background: var(--accent-soft); padding: 0 .3em; border-radius: 4px; }
 .main { padding-top: 32px; padding-bottom: 64px; }
 
 /* Header */
-.site-header { background: var(--card); border-bottom: 1px solid var(--line); }
-.header-inner { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; min-height: 76px; padding-top: 10px; padding-bottom: 10px; }
-.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; }
-.brand-word { font-family: var(--heading); font-size: 2rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
+.site-header { position: fixed; top: 0; left: 0; right: 0; z-index: 50; height: 56px; background: var(--card); border-bottom: 1px solid var(--line); }
+.header-inner { max-width: none; padding-left: 20px; padding-right: 20px; display: flex; align-items: center; gap: 24px; flex-wrap: nowrap; height: 56px; padding-top: 0; padding-bottom: 0; }
+body { padding-top: 56px; }
+.brand { display: flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; }
+.brand-word { color: inherit; text-decoration: none; font-family: var(--heading); font-size: 2rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
+.brand-logo { display: block; height: 42px; width: auto; }
 .brand-tag { font-size: .68rem; font-weight: 600; line-height: 1.1; max-width: 70px; }
-.nav { display: flex; gap: 16px; flex-wrap: wrap; flex: 1; }
+.nav { display: flex; gap: 16px; flex-wrap: nowrap; flex: 1; overflow-x: auto; white-space: nowrap; }
 .nav a { color: var(--ink); text-decoration: none; font-size: .98rem; }
 .nav a:hover { text-decoration: underline; }
 .count { display: inline-block; margin-left: 5px; background: var(--coral); color: #042920; border-radius: 999px; font-size: .72rem; padding: 0 7px; font-weight: 700; }
@@ -333,3 +335,11 @@ a.view-tab:hover { text-decoration: none; }
 .cited-table td { vertical-align: top; padding-right: 10px; }
 .cited-table td.cites { font-weight: 600; text-align: center; white-space: nowrap; }
 .cited-table details ul { margin: 4px 0 0; padding-left: 18px; }
+
+/* Footer: matches wearebite.org (maroon, yellow logo, coral rule) */
+.site-footer { background: #3a0f1e; color: #fff; margin-top: 64px; padding: 48px 20px 0; }
+.footer-top { color: #fff; text-decoration: none; display: flex; align-items: flex-end; gap: 18px; padding-bottom: 40px; }
+.footer-logo { height: 72px; width: auto; }
+.footer-sub { font-family: var(--heading); font-weight: 600; font-size: 1.05rem; line-height: 1.12; letter-spacing: -0.01em; }
+.footer-bottom { border-top: 1px solid #e8604c; padding: 28px 0 32px; color: #ff8d6e; font-size: 1rem; }
+@media print { .site-footer { display: none; } }

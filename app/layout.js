@@ -39,14 +39,17 @@ export default async function RootLayout({ children }) {
       <body>
         <header className="site-header">
           <div className="wrap header-inner">
-            <Link href="/" className="brand">
-              <span className="brand-word">Seed</span>
-              <span className="brand-tag">A research library by Bite</span>
-            </Link>
+            <div className="brand">
+              <a href="https://wearebite.org" target="_blank" rel="noopener noreferrer" aria-label="Bite (wearebite.org)">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/bite-wordmark-yellow.svg" alt="Bite" className="brand-logo" />
+              </a>
+              <Link href="/" className="brand-word">Library</Link>
+            </div>
             {approved && (
               <nav className="nav">
                 <Link href="/ask">Ask</Link>
-                <Link href="/library">Library</Link>
+                <Link href="/library">Resources</Link>
                 {!isAdmin && <Link href="/submit">Suggest</Link>}
                 {isAdmin && (
                   <>
@@ -75,6 +78,14 @@ export default async function RootLayout({ children }) {
         <main className="wrap main">
           {isConfigured ? children : <SetupNeeded />}
         </main>
+        <footer className="site-footer">
+          <a className="footer-top" href="https://wearebite.org" target="_blank" rel="noopener noreferrer">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/bite-wordmark-yellow.svg" alt="Bite" className="footer-logo" />
+            <span className="footer-sub">Building<br />Impact<br />Through<br />Eaters</span>
+          </a>
+          <div className="footer-bottom">© {new Date().getFullYear()} BITE. All rights reserved.</div>
+        </footer>
         {isAdmin && <IngestStatus />}
       </body>
     </html>
